@@ -1,3 +1,16 @@
-<div class="container mt-4">
+<nav class="g4-top-nav">
+  <a class="brand" routerLink="/gemini4-keynote">
+    <span class="brand-badge">Gemini 4</span>
+    <span>Developer Keynote &amp; NgRedux Live Studio</span>
+  </a>
+  <div class="nav-links">
+    <a routerLink="/gemini4-keynote" routerLinkActive="active-link">Gemini 4 Keynote (30m)</a>
+    <a routerLink="/todo" routerLinkActive="active-link">Todo Redux Store</a>
+    <a routerLink="/list" routerLinkActive="active-link">List View</a>
+    <a routerLink="/toolbar" routerLinkActive="active-link">Text Toolbar</a>
+  </div>
+</nav>
+
+<div>
   <router-outlet></router-outlet>
 </div>

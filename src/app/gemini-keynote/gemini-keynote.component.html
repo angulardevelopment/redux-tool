@@ -1,0 +1,651 @@
+<div class="g4-keynote-shell">
+  <!-- Keynote Hero & 30-Minute Live Timer -->
+  <div class="g4-hero">
+    <div>
+      <div class="d-flex align-items-center mb-1" style="gap: 0.5rem;">
+        <span class="g4-pill">LIVE KEYNOTE DECK &amp; SANDBOX</span>
+        <span class="g4-pill" style="color: #34d399;">30-MIN RUN OF SHOW</span>
+        <span class="g4-pill" style="color: #c084fc;">NgRedux Store Connected ({{ liveReduxTodos.length }} items)</span>
+      </div>
+      <h1 class="h3 mb-1">
+        <span class="g4-gradient-text">Gemini 4</span> Developer Keynote &amp; Capabilities Playground
+      </h1>
+      <p class="mb-0" style="color: #94a3b8; font-size: 0.9rem;">
+        Adaptive Thinking &bull; 10M Context Window &bull; Autonomous Agent Swarms &bull; Live Multimodal Generative UI
+      </p>
+    </div>
+
+    <!-- Stage Timer & Controls -->
+    <div class="d-flex align-items-center flex-wrap" style="gap: 0.65rem;">
+      <div class="g4-timer-box">
+        <div>
+          <div style="font-size: 0.68rem; color: #94a3b8; text-transform: uppercase;">Keynote Clock</div>
+          <div class="g4-timer-digits">{{ formattedTimer }}</div>
+        </div>
+        <button class="g4-btn g4-btn-primary" (click)="toggleTimer()">
+          {{ timerRunning ? 'Pause' : 'Start 30m' }}
+        </button>
+        <button class="g4-btn" (click)="resetTimer()">Reset</button>
+      </div>
+
+      <button class="g4-btn" (click)="showTeleprompter = !showTeleprompter">
+        {{ showTeleprompter ? 'Hide Speaker Cues' : 'Show Speaker Cues' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- 5-Act Timeline Navigation -->
+  <div class="g4-act-tabs">
+    <button
+      *ngFor="let act of acts"
+      class="g4-act-tab"
+      [class.active]="act.id === activeActId"
+      (click)="selectAct(act.id)">
+      <div class="g4-act-time">{{ act.timeRange }} ({{ act.durationMin }}m)</div>
+      <div class="g4-act-title">{{ act.title }}</div>
+      <div style="font-size: 0.76rem; color: #94a3b8; margin-top: 0.2rem;">{{ act.subtitle }}</div>
+    </button>
+  </div>
+
+  <!-- Collapsible Presenter Teleprompter & Stage Cue Bar -->
+  <div class="g4-teleprompter" *ngIf="showTeleprompter">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <strong style="color: #60a5fa; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em;">
+        Presenter Teleprompter &mdash; {{ activeAct.title }} ({{ activeAct.timeRange }})
+      </strong>
+      <span class="g4-pill" style="color: #fbbf24; border-color: rgba(251, 191, 36, 0.4);">
+        Stage Cue: {{ activeAct.stageCue }}
+      </span>
+    </div>
+    <ul class="mb-0 pl-3" style="font-size: 0.88rem; color: #e2e8f0; line-height: 1.55;">
+      <li *ngFor="let line of activeAct.speakerScript" class="mb-1">{{ line }}</li>
+    </ul>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- ACT I: GEMINI 4 ARCHITECTURE & 10M CONTEXT SIMULATOR (00:00 - 05:00)  -->
+  <!-- ===================================================================== -->
+  <div *ngIf="activeActId === 1">
+    <div class="row">
+      <div class="col-lg-7">
+        <div class="g4-card">
+          <div class="g4-card-header">
+            <h2 class="h5 mb-0">Gemini 4 Model Family &mdash; Frontier Intelligence at Every Latency Tier</h2>
+            <span class="g4-pill">Native Multimodal MoE</span>
+          </div>
+
+          <div class="row">
+            <div class="col-md-4 mb-3" *ngFor="let tier of modelTiers">
+              <div
+                class="g4-agent-node h-100"
+                style="cursor: pointer;"
+                [class.done]="selectedModelTier.apiId === tier.apiId"
+                (click)="selectedModelTier = tier">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <strong style="color: #60a5fa;">{{ tier.name }}</strong>
+                  <span class="badge badge-dark">{{ tier.sweBench }} SWE</span>
+                </div>
+                <code style="font-size: 0.74rem; color: #c084fc;">{{ tier.apiId }}</code>
+                <p class="mt-2 mb-2" style="font-size: 0.8rem; color: #cbd5e1;">{{ tier.tagline }}</p>
+                <div style="font-size: 0.76rem; color: #94a3b8;">
+                  <div><strong>Context:</strong> {{ tier.contextWindow }}</div>
+                  <div><strong>TTFT Latency:</strong> {{ tier.ttft }}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-3 rounded" style="background: #090d16; border: 1px solid #2a3652;">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <span style="color: #94a3b8; font-size: 0.78rem;">SELECTED MODEL PROFILE</span>
+                <h3 class="h6 mb-1" style="color: #f1f5f9;">{{ selectedModelTier.name }} (<code>{{ selectedModelTier.apiId }}</code>)</h3>
+                <p class="mb-0" style="font-size: 0.83rem; color: #34d399;">
+                  Ideal Use Cases: {{ selectedModelTier.bestFor }}
+                </p>
+              </div>
+              <button class="g4-btn g4-btn-primary" (click)="selectAct(2)">
+                Test in Act II Playground &rarr;
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 10M Token Context Simulator -->
+      <div class="col-lg-5">
+        <div class="g4-card">
+          <div class="g4-card-header">
+            <h2 class="h5 mb-0">10-Million Token Active Context Simulator</h2>
+            <span class="g4-pill" style="color: #34d399;">{{ contextUsagePercent }}% of 10M Window</span>
+          </div>
+
+          <p style="font-size: 0.83rem; color: #94a3b8;">
+            Adjust the sliders to pack an entire enterprise monorepo, architecture videos, and production logs into a single cached Gemini 4 prompt:
+          </p>
+
+          <div class="mb-3">
+            <div class="d-flex justify-content-between" style="font-size: 0.8rem;">
+              <span>Enterprise Monorepo Codebase (~12,000 files)</span>
+              <strong>{{ (contextAllocation.monorepoCodeTokens / 1000000) | number:'1.1-1' }}M tokens</strong>
+            </div>
+            <input
+              type="range"
+              class="custom-range"
+              min="200000"
+              max="4500000"
+              step="100000"
+              [(ngModel)]="contextAllocation.monorepoCodeTokens" />
+          </div>
+
+          <div class="mb-3">
+            <div class="d-flex justify-content-between" style="font-size: 0.8rem;">
+              <span>Architecture &amp; Incident Screen Recordings (3 hrs HD)</span>
+              <strong>{{ (contextAllocation.architectureVideoTokens / 1000000) | number:'1.1-1' }}M tokens</strong>
+            </div>
+            <input
+              type="range"
+              class="custom-range"
+              min="100000"
+              max="2500000"
+              step="100000"
+              [(ngModel)]="contextAllocation.architectureVideoTokens" />
+          </div>
+
+          <div class="mb-3">
+            <div class="d-flex justify-content-between" style="font-size: 0.8rem;">
+              <span>Production OpenTelemetry Traces &amp; Stack Dumps</span>
+              <strong>{{ (contextAllocation.prodLogsTokens / 1000000) | number:'1.1-1' }}M tokens</strong>
+            </div>
+            <input
+              type="range"
+              class="custom-range"
+              min="100000"
+              max="2000000"
+              step="100000"
+              [(ngModel)]="contextAllocation.prodLogsTokens" />
+          </div>
+
+          <div class="g4-progress-track mb-2">
+            <div class="g4-progress-fill" [style.width.%]="contextUsagePercent"></div>
+          </div>
+
+          <div class="d-flex justify-content-between" style="font-size: 0.78rem; color: #cbd5e1;">
+            <span>Total Loaded: <strong>{{ (totalContextUsed / 1000000) | number:'1.2-2' }}M / 10.00M tokens</strong></span>
+            <span style="color: #34d399;">Context Cache Hit: 75% Cost Savings</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- ACT II: ADAPTIVE THINKING & CODE SYNTHESIS STUDIO (05:00 - 13:00)     -->
+  <!-- ===================================================================== -->
+  <div *ngIf="activeActId === 2">
+    <div class="row">
+      <!-- Left controls: Scenario, Thinking Effort, Optional Live API Key -->
+      <div class="col-lg-5">
+        <div class="g4-card">
+          <div class="g4-card-header">
+            <h2 class="h5 mb-0">1. Select Live Engineering Challenge</h2>
+            <span class="g4-pill">{{ selectedScenario.badge }}</span>
+          </div>
+
+          <div class="d-flex flex-column mb-3" style="gap: 0.5rem;">
+            <button
+              *ngFor="let sc of promptScenarios"
+              class="g4-act-tab"
+              [class.active]="sc.id === selectedScenario.id"
+              (click)="selectScenario(sc)">
+              <div class="d-flex justify-content-between">
+                <strong style="font-size: 0.85rem;">{{ sc.label }}</strong>
+                <span class="g4-pill">{{ sc.badge }}</span>
+              </div>
+            </button>
+          </div>
+
+          <label style="font-size: 0.78rem; color: #94a3b8; font-weight: 600;">PROMPT SENT TO GEMINI 4</label>
+          <textarea
+            class="form-control mb-3"
+            rows="3"
+            style="background: #070a12; color: #f1f5f9; border-color: #2a3652; font-size: 0.83rem;"
+            [(ngModel)]="customPrompt"></textarea>
+
+          <!-- Thinking Effort Selector -->
+          <div class="mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span style="font-size: 0.8rem; font-weight: 600; color: #cbd5e1;">
+                2. Adaptive Thinking Effort (<code>thinking_effort</code>)
+              </span>
+              <span style="font-size: 0.75rem; color: #a78bfa;">
+                {{ visibleThoughts.length }} reasoning steps
+              </span>
+            </div>
+            <div class="d-flex" style="gap: 0.5rem;">
+              <button
+                class="g4-btn flex-fill"
+                [class.g4-btn-primary]="thinkingEffort === 'low'"
+                (click)="setThinkingEffort('low')">
+                Low (Fastest)
+              </button>
+              <button
+                class="g4-btn flex-fill"
+                [class.g4-btn-primary]="thinkingEffort === 'medium'"
+                (click)="setThinkingEffort('medium')">
+                Medium (Balanced)
+              </button>
+              <button
+                class="g4-btn flex-fill"
+                [class.g4-btn-primary]="thinkingEffort === 'high'"
+                (click)="setThinkingEffort('high')">
+                High (Deep Proof)
+              </button>
+            </div>
+          </div>
+
+          <!-- Stage-Safe Sim vs Real Gemini API Key Toggle -->
+          <div class="p-2 rounded mb-3" style="background: #090d16; border: 1px solid #2a3652;">
+            <div class="d-flex justify-content-between align-items-center">
+              <span style="font-size: 0.78rem; color: #cbd5e1;">
+                Execution Mode: <strong>{{ useLiveApi ? 'Live Gemini REST API' : 'Stage-Safe Keynote Stream' }}</strong>
+              </span>
+              <button class="g4-btn" style="padding: 0.2rem 0.6rem; font-size: 0.75rem;" (click)="useLiveApi = !useLiveApi">
+                Switch to {{ useLiveApi ? 'Stage-Safe Sim' : 'Live API Key' }}
+              </button>
+            </div>
+            <div *ngIf="useLiveApi" class="mt-2">
+              <input
+                type="password"
+                class="form-control form-control-sm mb-2"
+                placeholder="Paste GEMINI_API_KEY for live stage requests..."
+                style="background: #131a2a; color: #fff; border-color: #3b82f6;"
+                [(ngModel)]="apiKey" />
+              <div class="d-flex align-items-center justify-content-between mb-1" style="gap: 0.5rem;">
+                <select
+                  class="form-control form-control-sm"
+                  style="background: #131a2a; color: #f1f5f9; border-color: #2a3652; font-size: 0.76rem;"
+                  [(ngModel)]="liveApiModel">
+                  <option *ngFor="let m of availableLiveModels" [value]="m.id">{{ m.label }}</option>
+                </select>
+              </div>
+              <label class="mb-0 d-flex align-items-center" style="font-size: 0.74rem; color: #94a3b8; gap: 0.35rem; cursor: pointer;">
+                <input type="checkbox" [(ngModel)]="autoFallbackOnQuota" />
+                Auto-fallback to Free-Tier models (argon / hydrogen / 2.5-flash) on 429 quota error
+              </label>
+            </div>
+          </div>
+
+          <button class="g4-btn g4-btn-primary w-100 py-2" (click)="runCodeSynthesis()">
+            {{ isStreaming ? 'Synthesizing & Streaming...' : 'Run Gemini 4 Code Synthesis' }}
+          </button>
+
+          <div *ngIf="liveApiStatus" class="mt-2" style="font-size: 0.76rem; color: #34d399;">
+            {{ liveApiStatus }}
+          </div>
+          <div *ngIf="liveApiError" class="mt-2" style="font-size: 0.76rem; color: #fbbf24;">
+            {{ liveApiError }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Right output: Transparent Reasoning Trace + Streaming Code Output -->
+      <div class="col-lg-7">
+        <div class="g4-card">
+          <div class="g4-card-header">
+            <div class="d-flex align-items-center" style="gap: 0.5rem;">
+              <h2 class="h5 mb-0">Gemini 4 Reasoning Trace &amp; Synthesized Code</h2>
+              <span class="g4-pill" style="color: #34d399;">{{ selectedScenario.metrics.tokensPerSec }} tok/s</span>
+              <span class="g4-pill">TTFT: {{ selectedScenario.metrics.ttftMs }} ms</span>
+            </div>
+            <button class="g4-btn" (click)="showThoughtChain = !showThoughtChain">
+              {{ showThoughtChain ? 'Collapse Thoughts' : 'Expand Thoughts' }}
+            </button>
+          </div>
+
+          <!-- Internal Thought Chain -->
+          <div class="g4-thought-box" *ngIf="showThoughtChain">
+            <div class="d-flex justify-content-between mb-1">
+              <strong style="color: #c084fc;">&lt;thinking effort="{{ thinkingEffort }}"&gt;</strong>
+              <span>Reasoning Budget: {{ selectedScenario.metrics.reasoningTokens }} tokens</span>
+            </div>
+            <div *ngFor="let step of visibleThoughts" class="mb-1">{{ step }}</div>
+            <strong style="color: #c084fc;">&lt;/thinking&gt;</strong>
+          </div>
+
+          <!-- Streamed Code Block -->
+          <pre class="g4-code-block mb-0">{{ streamedCode }}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- ACT III: MULTI-AGENT SWARM & LIVE NGREDUX STORE BRIDGE (13:00 - 21:00)-->
+  <!-- ===================================================================== -->
+  <div *ngIf="activeActId === 3">
+    <div class="row">
+      <div class="col-lg-7">
+        <div class="g4-card">
+          <div class="g4-card-header">
+            <div>
+              <h2 class="h5 mb-0">Autonomous 4-Agent Swarm Orchestrator</h2>
+              <small style="color: #94a3b8;">Chained multi-agent pipeline: each agent streams &amp; passes context to the next</small>
+            </div>
+            <div class="d-flex align-items-center" style="gap: 0.65rem;">
+              <label class="mb-0 d-flex align-items-center" style="font-size: 0.78rem; gap: 0.35rem; cursor: pointer;">
+                <input type="checkbox" [(ngModel)]="autoDispatchToRedux" />
+                Auto-Dispatch to NgRedux
+              </label>
+              <button
+                class="g4-btn g4-btn-primary"
+                [disabled]="swarmRunning"
+                (click)="runAgentSwarm()">
+                {{ swarmRunning ? 'Swarm Streaming Live...' : 'Launch Autonomous Swarm' }}
+              </button>
+            </div>
+          </div>
+
+          <!-- Interactive Mission Brief Input -->
+          <div class="mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <label class="mb-0" style="font-size: 0.76rem; color: #94a3b8; font-weight: 700; text-transform: uppercase;">
+                Live Swarm Engineering Mission (Type any goal &mdash; agents chain context in real time)
+              </label>
+              <span class="g4-pill" [style.color]="useLiveApi && apiKey ? '#34d399' : '#60a5fa'">
+                Mode: {{ useLiveApi && apiKey ? 'Live Gemini API Chain' : 'Real-Time Token Stream' }}
+              </span>
+            </div>
+            <div class="d-flex" style="gap: 0.5rem;">
+              <input
+                type="text"
+                class="form-control form-control-sm"
+                style="background: #070a12; color: #f1f5f9; border-color: #2a3652; font-size: 0.83rem;"
+                placeholder="Enter a live engineering mission for the 4-agent swarm..."
+                [(ngModel)]="swarmMissionPrompt"
+                (keyup.enter)="runAgentSwarm()" />
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3" *ngFor="let agent of swarmAgents">
+              <div
+                class="g4-agent-node h-100"
+                [class.running]="agent.status === 'thinking' || agent.status === 'streaming'"
+                [class.done]="agent.status === 'completed'">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <strong style="color: #60a5fa;">{{ agent.name }}</strong>
+                  <div class="d-flex align-items-center" style="gap: 0.35rem;">
+                    <span *ngIf="agent.elapsedMs" style="font-size: 0.7rem; color: #94a3b8;">
+                      {{ agent.elapsedMs }}ms &bull; {{ agent.tokensGenerated }} tok
+                    </span>
+                    <span
+                      class="g4-pill"
+                      [style.color]="agent.status === 'completed' ? '#34d399' : (agent.status === 'thinking' || agent.status === 'streaming' ? '#fbbf24' : '#94a3b8')">
+                      {{ agent.status | uppercase }}
+                    </span>
+                  </div>
+                </div>
+                <div style="font-size: 0.75rem; color: #c084fc; margin-bottom: 0.4rem;">
+                  {{ agent.role }} &bull; <code>{{ agent.model }}</code>
+                </div>
+                <p style="font-size: 0.8rem; color: #e2e8f0; min-height: 48px;" class="mb-2">
+                  {{ agent.output }}
+                </p>
+                <button
+                  class="g4-btn w-100"
+                  style="font-size: 0.75rem; padding: 0.3rem;"
+                  (click)="dispatchSingleAgentTask(agent)">
+                  + Dispatch Task to Angular NgRedux Store
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Synthesized Code Patch from Agent #3 -->
+          <div *ngIf="swarmSynthesizedPatch" class="mb-3">
+            <div style="font-size: 0.75rem; color: #c084fc; font-weight: 700; margin-bottom: 0.25rem;">
+              LIVE ARTIFACT SYNTHESIZED BY AGENT #3 (CODE SYNTHESIS AGENT)
+            </div>
+            <pre class="g4-code-block mb-0" style="max-height: 150px;">{{ swarmSynthesizedPatch }}</pre>
+          </div>
+
+          <!-- Swarm Execution Telemetry Log -->
+          <div class="g4-code-block" style="max-height: 150px;">
+            <div style="color: #60a5fa; font-weight: 700; margin-bottom: 0.35rem;">// Swarm Event Bus Telemetry</div>
+            <div *ngIf="swarmLog.length === 0" style="color: #64748b;">
+              Enter a mission above and click "Launch Autonomous Swarm" to watch real-time agent handoffs...
+            </div>
+            <div *ngFor="let entry of swarmLog" style="color: #34d399;">{{ entry }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Angular NgRedux Store Inspector -->
+      <div class="col-lg-5">
+        <div class="g4-card">
+          <div class="g4-card-header">
+            <div>
+              <h2 class="h5 mb-0">Live Workspace <code>NgRedux&lt;IAppState&gt;</code> Inspector</h2>
+              <small style="color: #94a3b8;">Bidirectional live state &mdash; toggle, delete, or inspect in /todo</small>
+            </div>
+            <div class="d-flex align-items-center" style="gap: 0.4rem;">
+              <span class="g4-pill" style="color: #34d399;">{{ liveReduxTodos.length }} Active Tasks</span>
+              <button
+                *ngIf="liveReduxTodos.length > 0"
+                class="g4-btn"
+                style="padding: 0.15rem 0.5rem; font-size: 0.72rem;"
+                (click)="clearAllReduxTodos()">
+                Clear Store
+              </button>
+            </div>
+          </div>
+
+          <p style="font-size: 0.82rem; color: #cbd5e1;">
+            Every task synthesized by the Gemini 4 Swarm is dispatched directly into your existing
+            <code>rootReducer</code> (<code>src/app/store.ts</code>). Click any row to toggle completion (`TOGGLE_TODO`) or remove it (`REMOVE_TODO`) in real time!
+          </p>
+
+          <div *ngIf="liveReduxTodos.length === 0" class="p-4 text-center rounded" style="background: #090d16; border: 1px dashed #2a3652; color: #94a3b8;">
+            No tasks in NgRedux store yet. Launch the Autonomous Swarm on the left to populate live state!
+          </div>
+
+          <div *ngIf="liveReduxTodos.length > 0" style="max-height: 380px; overflow-y: auto;">
+            <table class="table table-dark table-sm mb-0" style="font-size: 0.78rem; background: transparent;">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Synthesized Action Item (Click to Toggle)</th>
+                  <th>Agent</th>
+                  <th>Priority</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of liveReduxTodos">
+                  <td>{{ item.id }}</td>
+                  <td
+                    style="cursor: pointer;"
+                    [style.textDecoration]="item.isCompleted ? 'line-through' : 'none'"
+                    [style.color]="item.isCompleted ? '#64748b' : '#f1f5f9'"
+                    (click)="toggleReduxTodo(item.id)">
+                    {{ item.description }}
+                  </td>
+                  <td><span class="g4-pill">{{ item.responsible }}</span></td>
+                  <td>
+                    <span
+                      class="badge"
+                      [ngClass]="{
+                        'badge-danger': item.priority === 'high',
+                        'badge-warning': item.priority === 'medium',
+                        'badge-info': item.priority === 'low'
+                      }">
+                      {{ item.priority }}
+                    </span>
+                  </td>
+                  <td>
+                    <button
+                      class="g4-btn"
+                      style="padding: 0.1rem 0.4rem; font-size: 0.7rem; color: #fb7185;"
+                      (click)="removeReduxTodo(item.id)">
+                      &times;
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- ACT IV: LIVE API & GENERATIVE UI STUDIO (21:00 - 27:00)               -->
+  <!-- ===================================================================== -->
+  <div *ngIf="activeActId === 4">
+    <div class="row">
+      <div class="col-lg-5">
+        <div class="g4-card">
+          <div class="g4-card-header">
+            <h2 class="h5 mb-0">Bidirectional Multimodal Stream</h2>
+            <span class="g4-pill" style="color: #34d399;">WebRTC / WebSocket Live API</span>
+          </div>
+
+          <div class="d-flex flex-column mb-3" style="gap: 0.5rem;">
+            <button
+              *ngFor="let mm of multimodalScenarios"
+              class="g4-act-tab"
+              [class.active]="mm.id === selectedMultimodal.id"
+              (click)="selectMultimodalScenario(mm)">
+              <div style="font-weight: 700; font-size: 0.86rem;">{{ mm.title }}</div>
+              <div style="font-size: 0.74rem; color: #60a5fa;">{{ mm.modality }}</div>
+            </button>
+          </div>
+
+          <div class="p-3 rounded mb-3" style="background: #090d16; border: 1px solid #2a3652; font-size: 0.83rem;">
+            <div style="color: #94a3b8; font-size: 0.74rem; text-transform: uppercase;">Multimodal Input Context</div>
+            <p class="mt-1 mb-2" style="color: #f1f5f9;">{{ selectedMultimodal.inputDescription }}</p>
+            <div class="d-flex flex-wrap" style="gap: 0.5rem;">
+              <span class="g4-pill">Voice Latency: {{ selectedMultimodal.telemetry.audioLatencyMs }} ms</span>
+              <span class="g4-pill">Vision Stream: {{ selectedMultimodal.telemetry.frameRateFps }} FPS</span>
+              <span class="g4-pill">Tools Fired: {{ selectedMultimodal.telemetry.toolCallsTriggered }}</span>
+            </div>
+          </div>
+
+          <div style="font-size: 0.76rem; color: #94a3b8; margin-bottom: 0.3rem;">STRUCTURED TOOL CALL PAYLOAD</div>
+          <pre class="g4-code-block mb-0" style="max-height: 190px;">{{ selectedMultimodal.toolCallJson }}</pre>
+        </div>
+      </div>
+
+      <!-- Synthesized Generative UI Cockpit -->
+      <div class="col-lg-7">
+        <div class="g4-card">
+          <div class="g4-card-header">
+            <h2 class="h5 mb-0">{{ selectedMultimodal.synthesizedWidgetTitle }}</h2>
+            <span class="g4-pill" style="color: #c084fc;">Rendered Dynamically by Gemini 4</span>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3" *ngFor="let metric of selectedMultimodal.synthesizedMetrics">
+              <div class="g4-agent-node h-100">
+                <div style="font-size: 0.76rem; color: #94a3b8;">{{ metric.label }}</div>
+                <div style="font-size: 1.15rem; font-weight: 700; color: #f1f5f9; margin: 0.25rem 0;">
+                  {{ metric.value }}
+                </div>
+                <div style="font-size: 0.76rem; color: #34d399;">{{ metric.trend }}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-3 rounded d-flex justify-content-between align-items-center" style="background: #090d16; border: 1px solid #2a3652;">
+            <div>
+              <strong style="color: #f1f5f9; font-size: 0.88rem;">
+                {{ rollbackExecuted ? 'Automated Action Confirmed & Logged to NgRedux!' : 'Ready for 1-Click Human-in-the-Loop Approval' }}
+              </strong>
+              <div style="font-size: 0.78rem; color: #94a3b8;">
+                Approving this Generative UI action also logs an audit entry into the workspace Redux store.
+              </div>
+            </div>
+            <button
+              class="g4-btn g4-btn-primary"
+              [disabled]="rollbackExecuted"
+              (click)="triggerGenerativeUiAction()">
+              {{ rollbackExecuted ? 'Executed & Audited' : 'Approve & Execute Action' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- ACT V: BENCHMARKS, SDK QUICKSTART & Q&A (27:00 - 30:00)               -->
+  <!-- ===================================================================== -->
+  <div *ngIf="activeActId === 5">
+    <div class="row">
+      <!-- Benchmark Comparison Bars -->
+      <div class="col-lg-6">
+        <div class="g4-card">
+          <div class="g4-card-header">
+            <h2 class="h5 mb-0">Frontier Engineering &amp; Multimodal Benchmarks</h2>
+            <span class="g4-pill" style="color: #34d399;">Gemini 4 neon vs. Previous Generation</span>
+          </div>
+
+          <div *ngFor="let b of benchmarks" class="mb-3">
+            <div class="d-flex justify-content-between mb-1" style="font-size: 0.82rem;">
+              <strong>{{ b.name }}</strong>
+              <span>
+                <strong style="color: #34d399;">Gemini 4: {{ b.gemini4 }}{{ b.unit }}</strong>
+                <span style="color: #94a3b8; margin-left: 0.5rem;">(Prev: {{ b.prevGen }}{{ b.unit }})</span>
+              </span>
+            </div>
+            <div class="g4-progress-track">
+              <div class="g4-progress-fill" [style.width.%]="b.gemini4"></div>
+            </div>
+          </div>
+
+          <div class="p-3 rounded mt-3" style="background: #090d16; border: 1px solid #2a3652; font-size: 0.82rem;">
+            <strong style="color: #60a5fa;">3 Keynote Takeaways for Developers:</strong>
+            <ol class="mb-0 mt-1 pl-3" style="color: #cbd5e1;">
+              <li>Use <code>thinking_effort</code> dynamically: <code>low</code> for real-time UX, <code>high</code> for complex synthesis.</li>
+              <li>Leverage 10M Context Caching to eliminate fragile chunking pipelines.</li>
+              <li>Combine subagent swarms with deterministic application stores (like NgRedux / Signals).</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      <!-- Drop-in SDK Quickstart Code -->
+      <div class="col-lg-6">
+        <div class="g4-card">
+          <div class="g4-card-header">
+            <h2 class="h5 mb-0">Drop-In Gemini 4 SDK Quickstart</h2>
+            <div class="d-flex" style="gap: 0.4rem;">
+              <button
+                class="g4-btn"
+                [class.g4-btn-primary]="sdkLanguage === 'typescript'"
+                (click)="sdkLanguage = 'typescript'">
+                TypeScript
+              </button>
+              <button
+                class="g4-btn"
+                [class.g4-btn-primary]="sdkLanguage === 'python'"
+                (click)="sdkLanguage = 'python'">
+                Python
+              </button>
+              <button
+                class="g4-btn"
+                [class.g4-btn-primary]="sdkLanguage === 'curl'"
+                (click)="sdkLanguage = 'curl'">
+                cURL
+              </button>
+            </div>
+          </div>
+
+          <pre class="g4-code-block mb-0">{{ sdkSnippet }}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
